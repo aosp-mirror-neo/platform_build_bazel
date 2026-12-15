@@ -13,13 +13,6 @@ py_binary(
 )
 
 py_binary(
-    name = "create_hermetic_packages",
-    srcs = ["create_hermetic_packages.py"],
-    main = "create_hermetic_packages.py",
-    visibility = ["//visibility:public"],
-)
-
-py_binary(
     name = "cred_helper",
     srcs = ["cred_helper.py"],
     main = "cred_helper.py",
@@ -46,6 +39,21 @@ py_test(
     srcs = ["update_sysimage_test.py"],
     deps = [
         ":update_sysimage",
+    ],
+)
+
+py_binary(
+    name = "update_sysimage_trunk",
+    srcs = ["update_sysimage_trunk.py"],
+    main = "update_sysimage_trunk.py",
+    visibility = ["//visibility:public"],
+)
+
+py_test(
+    name = "update_sysimage_trunk_test",
+    srcs = ["update_sysimage_trunk_test.py"],
+    deps = [
+        ":update_sysimage_trunk",
     ],
 )
 

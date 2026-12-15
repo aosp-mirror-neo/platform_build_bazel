@@ -1,12 +1,27 @@
 """Module extension providing repositories for custom toolchains."""
 
+load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 load("@bazel_tools//tools/build_defs/repo:local.bzl", "new_local_repository")
 load("@rules_gcs//gcs:repo_rules.bzl", "gcs_archive")
 load("//rules:overlay_repository.bzl", "overlay_repository")
-load("//toolchains/cc:repository_rules.bzl", "msvc_tools_repository", "windows_sdk_repository", "xcode_tools_repository")
+load("//toolchains/cc:repository_rules.bzl", "llvm_runtimes_source_repository", "msvc_tools_repository", "windows_sdk_repository", "xcode_tools_repository")
 
 _BAZEL_WINDOWS_URL = "https://releases.bazel.build/9.3.2/release/bazel-9.3.2-windows-x86_64.exe"
 _BAZEL_WINDOWS_SHA256 = "f395acbf1e6ffa714ef2da9e65403b0633f7cab8db2df90fe3a1ac89bab6ba2e"
+
+# The LLVM revision each clang prebuilt is built from ("Base revision" in its
+# clang_source_info.md) and the sha256 digests of its source archives:
+# - gcs_sha256: trimmed archive in gs://emu-next-bazel/llvm/llvm-runtimes-<commit>.tar.gz
+#   (used for internal builds when MULTISOURCE_REPO_TYPE != "aosp").
+# - github_sha256: full upstream GitHub archive (used for --config=aosp builds).
+# TSAN builds compile libc++ and libc++abi from these sources.
+_LLVM_SOURCES = {
+    "clang-r614150": {
+        "commit": "2cf353b5e8560723409f3f9164bddec76f499963",
+        "gcs_sha256": "902135ac4c9c893f51f680f9140e52c00f25e6b95f8c652b15fce0d6104d0e7b",
+        "github_sha256": "788f12a7f8a8b61e585db8dfc4f113c7838814d5c4f4b73b1e8ac27091800f93",
+    },
+}
 
 def _windows_test_tools_repo_impl(repo_ctx):
     """Ensures tw.exe and xml.exe exist in @bazel_tools//tools/test for remote Windows test execution."""
@@ -60,6 +75,11 @@ def _toolchain_impl(ctx):
 
         # Repositories that provide the clang compilers
         new_local_repository(
+            name = "clang_linux_arm64",
+            build_file = "//toolchains/cc/linux_clang:clang_arm64.BUILD",
+            path = "{}/linux-arm64/{}".format(clang_tag.root_path, tool_versions["clang"]),
+        )
+        new_local_repository(
             name = "clang_linux_x64",
             build_file = "//toolchains/cc/linux_clang:clang.BUILD",
             path = "{}/linux-x86/{}".format(clang_tag.root_path, tool_versions["clang"]),
@@ -75,6 +95,23 @@ def _toolchain_impl(ctx):
             path = "{}/windows-x86/{}".format(clang_tag.root_path, tool_versions["clang"]),
         )
 
+        llvm_source = _LLVM_SOURCES.get(tool_versions["clang"], {})
+        use_gcs_mirror = ctx.getenv("MULTISOURCE_REPO_TYPE", "goog") != "aosp"
+        llvm_runtimes_source_repository(
+            name = "llvm_runtimes_src",
+            build_file = "//toolchains/cc/linux_clang:llvm_runtimes_src.BUILD",
+            clang_source_info = "@clang_linux_x64//:clang_source_info.md",
+            clang_version = tool_versions["clang"],
+            commit = llvm_source.get("commit", ""),
+            paths = [
+                "libc",
+                "libcxx/src",
+                "libcxxabi/src",
+            ],
+            sha256 = llvm_source.get("gcs_sha256" if use_gcs_mirror else "github_sha256", ""),
+            use_gcs_mirror = use_gcs_mirror,
+        )
+
         overlay_repository(
             name = "gcc_lib",
             path = "prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8",
@@ -82,27 +119,17 @@ def _toolchain_impl(ctx):
             overlay_files = {"BUILD.bazel": "//toolchains/cc/linux_clang:gcc_lib.BUILD"},
         )
 
-        # Hermetic SDKs
-        gcs_archive(
-            name = "xcode_tools_hermetic",
-            build_file = "//toolchains/cc/mac_clang:xcode.BUILD",
-            sha256 = "f796d6fd69821e9312d28bb032b94cdc47c7d59c82b41102210d59c8899f70d3",
-            url = "gs://emu-next-bazel/hermetic-xcode/xcode_clt-26.4.1.0.1775747724-macos_sdk-26.4.tar.zst",
-        )
-        gcs_archive(
-            name = "vctools_hermetic",
-            build_file = "//toolchains/cc/windows_clang:vctools.BUILD",
-            sha256 = "91e742c5c664aec3e9d9c742077c7319439ffb55be35e68f0232a755e56bb821",
-            url = "gs://emu-next-bazel/hermetic-msvc/msvc_tools_14_50_35717_202610121913.zip",
-        )
-        gcs_archive(
-            name = "windows_sdk_hermetic",
-            build_file = "//toolchains/cc/windows_clang:sdk.BUILD",
-            sha256 = "6af8e86ac2cf13905a0d6dda3e51e2eb72a98d944458b3da42300814c67394f5",
-            url = "gs://emu-next-bazel/hermetic-msvc/windows_sdk_10_0_26100_0_202601231845.zip",
+        # Debian Bullseye (glibc 2.31) arm64 sysroot published by Chromium; see
+        # "bullseye_arm64" in https://chromium.googlesource.com/chromium/src/+/9754d6acd2be/build/linux/sysroot_scripts/sysroots.json.
+        http_archive(
+            name = "sysroot_linux_arm64",
+            build_file = "//toolchains/cc/linux_clang:sysroot_arm64.BUILD",
+            sha256 = "c7176a4c7aacbf46bda58a029f39f79a68008d3dee6518f154dcf5161a5486d8",
+            type = "tar.xz",
+            urls = ["https://commondatastorage.googleapis.com/chrome-linux-sysroot/c7176a4c7aacbf46bda58a029f39f79a68008d3dee6518f154dcf5161a5486d8"],
         )
 
-        # Host SDKs
+        # Host or hermetic SDKs
         if ctx.os.name.lower().startswith("windows") and ctx.getenv("CC_ALLOW_HOST_SDK", "1") in ("1", "true"):
             msvc_tools_repository(
                 name = "vctools",
@@ -120,24 +147,23 @@ def _toolchain_impl(ctx):
                 overlay_files = {"BUILD.bazel": "//toolchains/cc/windows_clang:dism_adk.BUILD"},
             )
         else:
-            # dummy
-            overlay_repository(
+            gcs_archive(
                 name = "vctools",
-                path = "build/bazel/no-such-dir",
-                not_found_ok = True,
-                overlay_files = {"BUILD.bazel": "//toolchains/cc/windows_clang:vctools.BUILD"},
+                build_file = "//toolchains/cc/windows_clang:vctools.BUILD",
+                sha256 = "b81eb4a39b7c60be1c2c30fbc1349e64e6877043a153ce9258c637879aa3d810",
+                url = "gs://emu-next-bazel/hermetic-msvc/msvc_tools_14.50.35717_202612042228.tar.zst",
             )
-            overlay_repository(
+            gcs_archive(
                 name = "windows_sdk",
-                path = "build/bazel/no-such-dir",
-                not_found_ok = True,
-                overlay_files = {"BUILD.bazel": "//toolchains/cc/windows_clang:sdk.BUILD"},
+                build_file = "//toolchains/cc/windows_clang:sdk.BUILD",
+                sha256 = "9ac04c455e51202e0709ecbce621996d0e82c00131ce6816304ad4deebc88c5c",
+                url = "gs://emu-next-bazel/hermetic-msvc/windows_sdk_10.0.26100.18.tar.zst",
             )
             gcs_archive(
                 name = "dism_adk",
                 build_file = "//toolchains/cc/windows_clang:dism_adk.BUILD",
-                sha256 = "4baf8013556e402fc3c07584ba0ca6f92aedd5a191664b4d813eccc84884edc9",
-                url = "gs://emu-next-bazel/hermetic-msvc/windows_11_adk_dismapi_10.1.26100.9457.zip",
+                sha256 = "0be7ea15da5237bf172d56339a066a663cf38becdc33ca0dce352b896c60ec56",
+                url = "gs://emu-next-bazel/hermetic-msvc/windows_adk_dismapi_10.1.26100.9457.tar.zst",
             )
 
         if ctx.os.name.lower().startswith("mac") and ctx.getenv("CC_ALLOW_HOST_SDK", "1") in ("1", "true"):
@@ -145,20 +171,16 @@ def _toolchain_impl(ctx):
                 name = "xcode_tools",
                 build_file = "//toolchains/cc/mac_clang:xcode.BUILD",
                 sdk_versions = [
-                    "16.2",
-                    "16",
-                    "15",
                     "26",
                     "",
                 ],
             )
         else:
-            # dummy
-            overlay_repository(
+            gcs_archive(
                 name = "xcode_tools",
-                path = "build/bazel/no-such-dir",
-                not_found_ok = True,
-                overlay_files = {"BUILD.bazel": "//toolchains/cc/mac_clang:xcode.BUILD"},
+                build_file = "//toolchains/cc/mac_clang:xcode.BUILD",
+                sha256 = "f796d6fd69821e9312d28bb032b94cdc47c7d59c82b41102210d59c8899f70d3",
+                url = "gs://emu-next-bazel/hermetic-xcode/xcode_clt-26.4.1.0.1775747724-macos_sdk-26.4.tar.zst",
             )
 
     java_tag = _get_singleton_tag(ctx.modules, "java")
