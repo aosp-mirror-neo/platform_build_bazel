@@ -1,10 +1,11 @@
 {
-    "integrity": "sha256-SK4NBfhyBhEtnpFEqSMZHuHkghQacGhuxY3IbQtA/dw=",
-    "strip_prefix": "grpc-1.81.1",
-    "url": "https://github.com/grpc/grpc/archive/refs/tags/v1.81.1.tar.gz",
+    "integrity": "sha256-kNRTOTqdQSFd9UYQOxCzO5Vm33nN9vSdxn9sTQRNCQ0=",
+    "strip_prefix": "grpc-1.83.0",
+    "url": "https://github.com/grpc/grpc/archive/refs/tags/v1.83.0.tar.gz",
     "patch_strip": 1,
     "patches": {
         "aemu_no-macos-universal-binary.patch": "sha256-4goaY43Y0miqp/1FpL68djzH8B1qf7WyO8/k5hxSBw4=",
+        "grpc_use_android_platforms.patch": "sha256-02ITBqnoISunTuOFSVzozisf4QE1UWy66G5PAkY1EHY=",
         "no-upb-gen-includes.patch": "sha256-c5g9NZZgEP1TphpyTqJ6W8zCi1pYRWeMj67mgg/eToI=",
         "null-function-check.patch": "sha256-dU6zKlT6gHsgVFt4sZaKhZe7zeBi1GEySfobgYkBiTA="
     }
