@@ -99,44 +99,16 @@ android_sdk_repository_extension.configure(paths = {
 
 # Enable Java gRPC compilation
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
-maven.artifact(
-    testonly = True,
-    artifact = "runner",
-    group = "androidx.test",
-    version = "1.7.0",
-)
 maven.install(
-    artifacts = [
-        # Rerun REPIN=1 bazel run @maven//:pin, and update
-        # the lock_file if you change this list.
-        "com.google.api.grpc:grpc-google-cloud-pubsub-v1:1.125.0",
-        "com.google.api.grpc:proto-google-cloud-pubsub-v1:1.125.0",
-        "com.squareup.okhttp:okhttp:2.7.5",
-        "com.squareup.okio:okio:2.10.0",
-        "io.grpc:grpc-okhttp:1.82.0",
-        "io.grpc:grpc-core:1.82.0",
-        "io.grpc:grpc-android:1.82.0",
-        "io.grpc:grpc-stub:1.82.0",
-        "io.grpc:grpc-protobuf:1.82.0",
-        "io.grpc:grpc-protobuf-lite:1.82.0",
-        "androidx.test:core:1.7.0",
-        "androidx.test:rules:1.7.0",
-        "org.jetbrains.compose.ui:ui-desktop:1.7.0",
-        "org.jetbrains.compose.foundation:foundation-desktop:1.7.0",
-        "org.jetbrains.compose.material3:material3-desktop:1.7.0",
-        "org.jetbrains.compose.runtime:runtime-desktop:1.7.0",
-    ],
+    # Rerun REPIN=1 bazel run @maven//:pin, and update
+    # the lock_file if you change grpc-java or protobuf versions.
     known_contributing_modules = [
-        "goldfish",
-        "goldfish_test",
         "grpc-java",
         "protobuf",
     ],
     lock_file = "//build/bzlmod:maven/maven_install.json",
     repositories = [
         "https://repo.maven.apache.org/maven2/",
-        "https://maven.google.com",
-        "https://maven.pkg.jetbrains.space/public/p/compose/dev",
     ],
     strict_visibility = True,
     version_conflict_policy = "pinned",
@@ -144,10 +116,6 @@ maven.install(
 use_repo(maven, "maven")
 
 bazel_dep(name = "lavapipe_bazel_deps", version = "0.0.1")
-local_path_override(
-    module_name = "lavapipe_bazel_deps",
-    path = "prebuilts/android-emulator-build/common/vulkan/linux-x86_64/lavapipe-bazel-deps",
-)
 
 bazel_dep(name = "glslang", version = "16.6.0.aemu")
 bazel_dep(name = "llvm-project", version = "21.1.8.aemu")

@@ -20,3 +20,19 @@
 #    Google-specific infrastructure (such as Test Sequencer, Test Fusion, and internal
 #    Tradefed setups) and is used for CI/CD validation rather than core emulator functionality.
 bazel_dep(name = "goldfish_test", version = "0.0.4")
+
+_goog_maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
+_goog_maven.install(
+    name = "goldfish_test_maven",
+    known_contributing_modules = ["goldfish_test"],
+    # Rerun REPIN=1 bazel run @goldfish_test_maven//:pin to update
+    # the lock_file after changing goldfish_test's Maven dependencies.
+    lock_file = "//build/bzlmod:maven/goldfish_test_maven_install.json",
+    repositories = [
+        "https://repo.maven.apache.org/maven2/",
+        "https://maven.google.com",
+    ],
+    strict_visibility = True,
+    version_conflict_policy = "pinned",
+)
+use_repo(_goog_maven, "goldfish_test_maven")

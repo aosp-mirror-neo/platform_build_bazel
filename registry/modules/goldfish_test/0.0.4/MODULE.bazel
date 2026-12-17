@@ -32,39 +32,35 @@ android_sdk_repository_extension = use_extension("@rules_android//rules/android_
 use_repo(android_sdk_repository_extension, "androidsdk")
 
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
-use_repo(maven, "maven")
+use_repo(maven, maven = "goldfish_test_maven")
 
-maven.artifact(
-    testonly = True,
-    artifact = "runner",
-    group = "androidx.test",
-    version = "1.7.0",
+maven.override(
+    name = "goldfish_test_maven",
+    coordinates = "io.grpc:grpc-okhttp",
+    target = "@grpc-java//okhttp",
 )
 maven.install(
+    name = "goldfish_test_maven",
     artifacts = [
-        # Rerun REPIN=1 bazel run @maven//:pin, and update
+        # Rerun REPIN=1 bazel run @goldfish_test_maven//:pin, and update
         # the lock_file if you change this list.
         "androidx.test:core:1.7.0",
         "androidx.test:rules:1.7.0",
+        "androidx.test:runner:1.7.0",
         "androidx.test.ext:junit:1.3.0",
         "androidx.test.services:storage:1.6.0",
         "androidx.test.uiautomator:uiautomator:2.3.0",
         "com.github.oshi:oshi-core:6.10.0",
-        "com.google.api.grpc:grpc-google-cloud-pubsub-v1:1.125.0",
-        "com.google.api.grpc:proto-google-cloud-pubsub-v1:1.125.0",
+        "com.google.code.gson:gson:2.13.2",
         "com.google.testparameterinjector:test-parameter-injector:1.21",
-        "com.squareup.okhttp:okhttp:2.7.5",
-        "com.squareup.okio:okio:2.10.0",
         "commons-net:commons-net:3.13.0",
-        "io.grpc:grpc-core:1.75.0",
-        "io.grpc:grpc-android:1.75.0",
-        "io.grpc:grpc-stub:1.75.0",
+        "io.grpc:grpc-okhttp:1.82.0",
         "junit:junit:4.13.2",
         "net.java.dev.jna:jna:5.14.0",
         "net.java.dev.jna:jna-platform:5.14.0",
         "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0",
     ],
-    lock_file = ":maven_install.json",
+    lock_file = "@goldfish_build//bzlmod:maven/goldfish_test_maven_install.json",
     repositories = [
         "https://repo.maven.apache.org/maven2/",
         "https://maven.google.com",

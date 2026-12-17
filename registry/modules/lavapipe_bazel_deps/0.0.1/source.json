@@ -1,0 +1,4 @@
+{
+  "type": "local_path",
+  "path": "prebuilts/android-emulator-build/common/vulkan/linux-x86_64/lavapipe-bazel-deps"
+}
