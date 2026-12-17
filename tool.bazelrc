@@ -40,6 +40,7 @@ common:macos --@protobuf//bazel/toolchains:prefer_prebuilt_protoc
 
 ## Python
 common --@rules_python//python/config_settings:bootstrap_impl=script
+common --incompatible_default_to_explicit_init_py
 # On Windows the launch_emulator zip does not correctly support symlinks needed
 # by to make the launcher directory work correctly.
 common:windows --@rules_python//python/config_settings:build_python_zip=false

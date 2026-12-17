@@ -5,6 +5,6 @@
     "overlay": {
         "BUILD.bazel": "sha256-Ik8mMOwo9TlugZYey4bOaKkW8nAPw+TlBtYjexry12Q=",
         "LICENSE": "sha256-+7zd/+lyZs4igqOctq0FKMXEfl66DJsBBsAEJa1tKtw=",
-        "MODULE.bazel": "sha256-QjjYwfyvHeIJ2NMuSmpMX1SDyd9bZu4pEU7ctPRErak="
+        "MODULE.bazel": "sha256-odKyl1rH1dCBg8ZW8f5mMw495uIhfZJ5pehVLgnjklM="
     }
 }

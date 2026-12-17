@@ -3,7 +3,7 @@ module(
     version = "0.0.1",
 )
 
-bazel_dep(name = "rules_python", version = "1.0.0")
+bazel_dep(name = "rules_python", version = "2.3.2")
 bazel_dep(name = "rules_cc", version = "0.2.3")
 
 pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
@@ -12,8 +12,26 @@ pip.parse(
         "--index-url",
         "https://pypi.org/simple",
     ],
-    hub_name = "pypi",
-    python_version = "3.10",
+    hub_name = "lavapipe_pypi",
+    python_version = "3.11",
     requirements_lock = "//:requirements_lock.txt",
 )
-use_repo(pip, "pypi")
+use_repo(pip, pypi = "lavapipe_pypi")
+
+new_local_repository = use_repo_rule("@bazel_tools//tools/build_defs/repo:local.bzl", "new_local_repository")
+
+new_local_repository(
+    name = "lavapipe_llvm_prebuilt",
+    build_file_content = """\
+load("@rules_python//python:defs.bzl", "py_binary")
+
+package(default_visibility = ["//visibility:public"])
+
+py_binary(
+    name = "py_llvm_config",
+    srcs = ["py_llvm_config.py"],
+    data = ["llvm-config"],
+)
+""",
+    path = "prebuilts/android-emulator-build/common/vulkan/linux-x86_64/lavapipe-bazel-deps/llvm-prebuilt",
+)

@@ -10,7 +10,7 @@ bazel_dep(name = "googletest", version = "1.15.2")
 bazel_dep(name = "platforms", version = "0.0.11")
 bazel_dep(name = "rules_cc", version = "0.0.14")
 bazel_dep(name = "rules_license", version = "1.0.0")
-bazel_dep(name = "rules_python", version = "1.6.3")
+bazel_dep(name = "rules_python", version = "2.3.2")
 bazel_dep(name = "rules_shell", version = "0.6.1")
 bazel_dep(name = "glib", version = "2.82.2.bcr.5.aemu")
 bazel_dep(name = "lz4", version = "1.9.4")
@@ -73,16 +73,25 @@ use_repo(custom_toolchains, "clang_linux_x64", "clang_mac_all", "clang_win_x64",
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
 python.toolchain(
     is_default = True,
-    python_version = "3.10",
+    python_version = "3.11",
 )
 
 pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
+pip.whl_mods(
+    data_exclude_glob = ["site-packages/**"],
+    hub_name = "pypi_aemu_whl_mods",
+    srcs_exclude_glob = ["site-packages/**"],
+    whl_name = "protobuf",
+)
 pip.parse(
     envsubst = ["PIP_INDEX_URL"],
     experimental_index_url = "${PIP_INDEX_URL:-https://pypi.org/simple}",
     hub_name = "pypi_aemu",
-    python_version = "3.10",
+    python_version = "3.11",
     requirements_lock = "//tools/libs_python:requirements_lock.txt",
     requirements_windows = "//tools/libs_python:requirements_windows.txt",
+    whl_modifications = {
+        "@pypi_aemu_whl_mods//:protobuf.json": "protobuf",
+    },
 )
-use_repo(pip, "pypi_aemu")
+use_repo(pip, "pypi_aemu", "pypi_aemu_whl_mods")
