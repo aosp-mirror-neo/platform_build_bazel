@@ -90,7 +90,7 @@ bazel_dep(name = "libx11", version = "1.8.12.bcr.3.aemu")
 bazel_dep(name = "libxcb", version = "1.17.0.bcr.2.aemu")
 
 # Perfetto tracing
-bazel_dep(name = "perfetto", version = "54.0")
+bazel_dep(name = "perfetto", version = "59.1")
 
 # screen recording
 bazel_dep(name = "x264", version = "0.148")

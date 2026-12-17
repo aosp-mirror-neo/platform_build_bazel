@@ -1,0 +1,15 @@
+{
+  "url": "https://github.com/google/perfetto/archive/refs/tags/v59.1.tar.gz",
+  "integrity": "sha256-tlcLj3MozZIwkYydm4kR62UqBD1yp5OjsuKXd69oHp0=",
+  "strip_prefix": "perfetto-59.1",
+  "patch_strip": 1,
+  "patches": {
+    "perfetto-mac-fork-fix.patch": "sha256-E1pEPTqutN9cusHgQjbZse5V0XaMCAKzozxTOlGdPpc=",
+    "perfetto-export-protos.patch": "sha256-p3EYeXUuPwWU8oc9s0AxQ/2GIW3TqwUdKppDF9cgXVs=",
+    "perfetto-windows-stdio-binary-mode.patch": "sha256-GQtcP42FMW5j9//eer4fI4DOe/lR9MhmmZfrXrhDXBw=",
+    "perfetto-bazel-windows-no-linenoise.patch": "sha256-CNfS5m7kXfGe3U2wRDeSLpH5HgmsazYM/BYSz3qrysM=",
+    "perfetto-bazel-windows-defines.patch": "sha256-L+v6kiHoLXV96E6LHB2a4rkR607s7c8cxgb0/TCO8n8=",
+    "perfetto-heap-graph-root-distance.patch": "sha256-xtjJ/7benGs7akeqoGgDkQMNteTUCQ0fhTA9rlBSaTU=",
+    "perfetto-bazel9-fixes.patch": "sha256-P7ogE9Xyp9lhdJDNWjXdodxpPeNO08LzF8ZUEYFdero="
+  }
+}
