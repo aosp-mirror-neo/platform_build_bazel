@@ -22,9 +22,9 @@ bazel_dep(name = "googleapis", version = "0.0.0-20260825-d10ac924")
 bazel_dep(name = "protobuf", version = "33.4")
 bazel_dep(name = "pkg-config", version = "0.29.2")
 bazel_dep(name = "ninja", version = "1.12.1.bcr.1")
-bazel_dep(name = "rules_nodejs", version = "6.3.3.aemu")
-bazel_dep(name = "aspect_bazel_lib", version = "2.19.2")
-bazel_dep(name = "aspect_rules_js", version = "3.4.1")
+bazel_dep(name = "rules_nodejs", version = "6.7.5")
+bazel_dep(name = "aspect_bazel_lib", version = "2.22.5")
+bazel_dep(name = "aspect_rules_js", version = "3.5.1")
 bazel_dep(name = "aspect_rules_ts", version = "3.10.1")
 bazel_dep(name = "webrtc_sdk_android", version = "150.7871.01")
 
@@ -53,7 +53,7 @@ node.toolchain(
         "https://storage.googleapis.com/emu-next-bazel/registry/nodejs/v{version}/{filename}",
         "https://nodejs.org/dist/v{version}/{filename}",
     ],
-    node_version = "20.18.0",
+    node_version = "22.23.1",
 )
 use_repo(node, "nodejs_toolchains")
 

@@ -68,7 +68,13 @@ def _parallel_pkg_zip_impl(ctx):
     args.set_param_file_format("multiline")
     args.use_param_file("@%s")
 
-    all_inputs = depset(direct = inputs, transitive = mapping_context.file_deps)
+    if hasattr(mapping_context, "file_deps_direct"):
+        all_inputs = depset(
+            direct = mapping_context.file_deps_direct + inputs,
+            transitive = mapping_context.file_deps_transitive,
+        )
+    else:
+        all_inputs = depset(direct = inputs, transitive = mapping_context.file_deps)
 
     ctx.actions.run(
         mnemonic = "PackageZip",
