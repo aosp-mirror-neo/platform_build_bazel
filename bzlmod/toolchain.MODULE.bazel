@@ -88,6 +88,26 @@ host_platform_repository(
     },
 )
 
+# Hermetic MSYS2 bash for Windows coverage (coverage:windows in
+# toplevel.bazelrc). utils/downloader.cfg serves the packages from
+# gs://emu-next-bazel.
+msys2_repository = use_repo_rule("@goldfish_build//toolchains/sh:msys2.bzl", "msys2_repository")
+
+msys2_repository(
+    name = "msys2_bash",
+    packages = {
+        "https://repo.msys2.org/msys/x86_64/bash-5.3.20-3-x86_64.pkg.tar.zst": "e7045fbbf82deb2551acd8386e1163236107c35952f0659bdbe4f5222269cd83",
+        "https://repo.msys2.org/msys/x86_64/coreutils-9.0-1-x86_64.pkg.tar.zst": "5f7a90dcd42b9c01f254c87312e731344d84c46be495ac0432d674dab3ba2442",
+        "https://repo.msys2.org/msys/x86_64/filesystem-2026.10.18-3-x86_64.pkg.tar.zst": "27da790f9be3ccbbdb7695f3322bb332ab1041b549aad5161e58e41276295ef4",
+        "https://repo.msys2.org/msys/x86_64/gcc-libs-16.2.0-1-x86_64.pkg.tar.zst": "50e1bbbb1b4186ba1ed8c08cdbb5c0a8c2343e4b5747bace24273e26fb148471",
+        "https://repo.msys2.org/msys/x86_64/gmp-6.3.0-2-x86_64.pkg.tar.zst": "f84536138e618d47a1df2da83916cfebbd449f159ffad52f994a71060a41cf34",
+        "https://repo.msys2.org/msys/x86_64/libiconv-1.19.1-1-x86_64.pkg.tar.zst": "74efd2897aab2c68e465c6554e615d40c3c83d2e0a51a87309851030ca794cb9",
+        "https://repo.msys2.org/msys/x86_64/libintl-0.22.5-1-x86_64.pkg.tar.zst": "336d66b9d95cf9c1804958f8e260762a3e83bf158ed5981f783bc772a31073cf",
+        "https://repo.msys2.org/msys/x86_64/msys2-runtime-3.6.12-1-x86_64.pkg.tar.zst": "c0dbaa624e29be6d08cf5c65609dca6c749431109e4572bf446a3ca9b4c4fd7c",
+        "https://repo.msys2.org/msys/x86_64/sed-4.10-1-x86_64.pkg.tar.zst": "8f3403c0e52dd8deb91ef0700075e190cfcd020d25913f7bffc36b61ad53da33",
+    },
+)
+
 register_toolchains("@goldfish_build//toolchains:nasm_toolchain")
 
 # Pinned Maven repositories for rules and toolchains (e.g. rules_android).

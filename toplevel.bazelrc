@@ -51,14 +51,18 @@ coverage --instrumentation_filter=//emulator[/:],@goldfish//emulator[/:],//commo
 # ends up with instrumented code but no runtime.
 coverage:windows --@bazel_tools//tools/cpp:link_extra_libs=@llvm-project//compiler-rt:profile
 coverage:windows --dynamic_mode=off
-# Bazel's coverage wrapper needs GNU bash, not CI's BusyBox BAZEL_SH.
-coverage:windows --extra_toolchains=@goldfish_build//toolchains/sh:windows_git_bash_toolchain
-# The wrapper starts each test from Git's MSYS bash. Tests whose
+# Bazel's coverage wrapper needs GNU bash, not CI's BusyBox BAZEL_SH. Use the
+# hermetic MSYS2 bash (@msys2_bash, bzlmod/toolchain.MODULE.bazel). BASH_ENV
+# puts its usr/bin first on PATH, so the wrapper's "#!/usr/bin/env bash"
+# scripts don't pick up BusyBox.
+coverage:windows --extra_toolchains=@msys2_bash//:toolchain
+coverage:windows --test_env=BASH_ENV=/etc/bazel_bash_env.sh
+# The wrapper starts each test from MSYS bash. Tests whose
 # runfiles-tree exe path is 256+ characters exit 127 there; manifest-only
 # lookup makes tw.exe pass the shorter bazel-out path instead.
 coverage:windows --test_env=RUNFILES_MANIFEST_ONLY=1
 # MSYS also rewrites POSIX-looking env values for the native test
-# (/nonexistent/x becomes C:/Program Files/Git/nonexistent/x). Keep ANDROID_*
+# (/nonexistent/x becomes <@msys2_bash root>/nonexistent/x). Keep ANDROID_*
 # values from test env attributes literal, as plain bazel test does.
 coverage:windows --test_env=MSYS2_ENV_CONV_EXCL=ANDROID_
 
