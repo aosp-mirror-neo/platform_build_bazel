@@ -4,6 +4,7 @@
     "url": "https://github.com/protocolbuffers/protobuf/releases/download/v36.2/protobuf-36.2.bazel.tar.gz",
     "patch_strip": 1,
     "patches": {
-        "fix-descriptor-set-in-separator.patch": "sha256-lpTj8qxNUpg/l2VaZfvxs1gZjj5nNLtxAO7iUmCYVvg="
+        "fix-descriptor-set-in-separator.patch": "sha256-lpTj8qxNUpg/l2VaZfvxs1gZjj5nNLtxAO7iUmCYVvg=",
+        "coded-input-stream-clinit.patch": "sha256-yWlN4ZQ5MUO47ao8XmOG+BP2yIkjYbBL9hzxr8iwONU="
     }
 }

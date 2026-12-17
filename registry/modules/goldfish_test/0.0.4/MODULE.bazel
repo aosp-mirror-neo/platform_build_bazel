@@ -23,7 +23,7 @@ bazel_dep(name = "aemu", version = "0.0.2")
 bazel_dep(name = "rules_jvm_external", version = "7.1")
 
 # Note: We expect the ANDROID_HOME variable to point to an actual android sdk
-bazel_dep(name = "rules_android", version = "0.7.1.aemu")
+bazel_dep(name = "rules_android", version = "0.7.3.aemu")
 
 remote_android_extensions = use_extension("@rules_android//bzlmod_extensions:android_extensions.bzl", "remote_android_tools_extensions")
 use_repo(remote_android_extensions, "android_tools")

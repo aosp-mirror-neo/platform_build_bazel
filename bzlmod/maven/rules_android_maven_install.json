@@ -18,7 +18,7 @@
     "com.android.tools:desugar_jdk_libs_configuration_nio": 1800584355,
     "com.android.tools:desugar_jdk_libs_minimal": 1591858937,
     "com.android.tools:desugar_jdk_libs_nio": 1407847212,
-    "com.android.tools:r8": -354328557,
+    "com.android.tools:r8": 1967354745,
     "com.android:signflinger": 5110881,
     "com.android:zipflinger": 1989593331,
     "com.beust:jcommander": -1790778431,
@@ -87,7 +87,7 @@
     "com.android.tools.analytics-library:protos": 929221284,
     "com.android.tools.analytics-library:shared": -460952773,
     "com.android.tools.analytics-library:tracker": -1575084326,
-    "com.android.tools.apkdeployer:apkdeployer": -1444601976,
+    "com.android.tools.apkdeployer:apkdeployer": 1273867577,
     "com.android.tools.apkparser:binary-resources": 422388365,
     "com.android.tools.build.jetifier:jetifier-core": 1531128315,
     "com.android.tools.build.jetifier:jetifier-processor": -2125786732,
@@ -126,7 +126,7 @@
     "com.android.tools:desugar_jdk_libs_minimal": 2138982643,
     "com.android.tools:desugar_jdk_libs_nio": 111027300,
     "com.android.tools:dvlib": 1336874510,
-    "com.android.tools:r8": -1160655686,
+    "com.android.tools:r8": -647856975,
     "com.android.tools:repository": 1957444765,
     "com.android.tools:sdk-common": -9699478,
     "com.android.tools:sdklib": -1743552423,
@@ -678,9 +678,9 @@
     },
     "com.android.tools:r8": {
       "shasums": {
-        "jar": "bbdf3f6431af895d72a5f4bed6fbdde2b43241ec98b36992c554ce4a6dd7892b"
+        "jar": "3b4de3053885da105e39c15212261d22653d6d1b5eb92323dd04ae913cc8286f"
       },
-      "version": "8.10.21"
+      "version": "9.1.31"
     },
     "com.android.tools:repository": {
       "shasums": {
@@ -3101,6 +3101,7 @@
     "com.android.tools:r8": [
       "com.android.tools.r8",
       "com.android.tools.r8.androidapi",
+      "com.android.tools.r8.assistant.postprocessing",
       "com.android.tools.r8.assistant.runtime",
       "com.android.tools.r8.compatproguard",
       "com.android.tools.r8.dex",
@@ -3112,16 +3113,22 @@
       "com.android.tools.r8.graph.proto",
       "com.android.tools.r8.inspector",
       "com.android.tools.r8.internal",
+      "com.android.tools.r8.ir.analysis.value",
       "com.android.tools.r8.ir.desugar.desugaredlibrary.lint",
       "com.android.tools.r8.ir.desugar.varhandle",
       "com.android.tools.r8.ir.optimize",
       "com.android.tools.r8.ir.optimize.inliner",
+      "com.android.tools.r8.it.unimi.dsi.fastutil.ints",
+      "com.android.tools.r8.it.unimi.dsi.fastutil.longs",
+      "com.android.tools.r8.it.unimi.dsi.fastutil.objects",
       "com.android.tools.r8.kotlin",
+      "com.android.tools.r8.libanalyzer",
       "com.android.tools.r8.metadata",
       "com.android.tools.r8.naming",
       "com.android.tools.r8.naming.mappinginformation",
       "com.android.tools.r8.origin",
       "com.android.tools.r8.position",
+      "com.android.tools.r8.processkeeprules",
       "com.android.tools.r8.profile.art",
       "com.android.tools.r8.profile.art.diagnostic",
       "com.android.tools.r8.references",
@@ -5241,8 +5248,8 @@
       ]
     },
     "com.android.tools:r8": {
-      "com.android.tools.r8.internal.yW": [
-        "com.android.tools.r8.internal.JL"
+      "com.android.tools.r8.internal.lj2": [
+        "com.android.tools.r8.internal.gv1"
       ]
     },
     "com.google.auto.service:auto-service": {

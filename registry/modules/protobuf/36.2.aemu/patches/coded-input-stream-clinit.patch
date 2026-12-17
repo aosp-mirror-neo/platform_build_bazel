@@ -1,0 +1,26 @@
+--- a/java/core/src/main/java/com/google/protobuf/CodedInputStream.java	2026-12-17 17:12:55.925506377 +0000
++++ b/java/core/src/main/java/com/google/protobuf/CodedInputStream.java	2026-12-17 17:13:08.101773049 +0000
+@@ -128,17 +128,12 @@
+   static CodedInputStream newInstance(
+       final byte[] buf, final int off, final int len, final boolean bufferIsImmutable) {
+     final ArrayDecoder result;
+-    switch (varintExperiment) {
+-      case NEW_ALL_CASES:
+-        result = new ArrayDecoderNewVarintAllCases(buf, off, len, bufferIsImmutable);
+-        break;
+-      case NEW_TAGS_LENGTHS_UNSIGNED_ONLY:
+-        result = new ArrayDecoderNewVarintTagsLengthsOnly(buf, off, len, bufferIsImmutable);
+-        break;
+-      case CONTROL:
+-      default:
+-        result = new ArrayDecoderOldVarint(buf, off, len, bufferIsImmutable);
+-        break;
++    if (varintExperiment == VarintExperiment.NEW_ALL_CASES) {
++      result = new ArrayDecoderNewVarintAllCases(buf, off, len, bufferIsImmutable);
++    } else if (varintExperiment == VarintExperiment.NEW_TAGS_LENGTHS_UNSIGNED_ONLY) {
++      result = new ArrayDecoderNewVarintTagsLengthsOnly(buf, off, len, bufferIsImmutable);
++    } else {
++      result = new ArrayDecoderOldVarint(buf, off, len, bufferIsImmutable);
+     }
+ 
+     try {

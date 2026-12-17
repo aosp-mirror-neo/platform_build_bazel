@@ -14,7 +14,7 @@ bazel_dep(name = "bazel_jar_jar", version = "0.1.12")
 bazel_dep(name = "apple_support", version = "2.9.1")
 
 # rules_android is used by rules_kotlin and rules_jvm_external so we must override it here.
-bazel_dep(name = "rules_android", version = "0.7.1.aemu")
+bazel_dep(name = "rules_android", version = "0.7.3.aemu")
 bazel_dep(name = "rules_license", version = "1.0.0")
 bazel_dep(name = "rules_pkg", version = "1.3.0")
 bazel_dep(name = "rules_gcs", version = "1.0.1")

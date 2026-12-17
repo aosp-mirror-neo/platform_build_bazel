@@ -1,0 +1,15 @@
+{
+    "integrity": "sha256-xM0ljTdh7/CO4ETAJSF5u27or4qyT32vtzsoDu2pgkM=",
+    "strip_prefix": "rules_android-0.7.3",
+    "url": "https://github.com/bazelbuild/rules_android/releases/download/v0.7.3/rules_android-v0.7.3.tar.gz",
+    "patch_strip": 1,
+    "patches": {
+        "support-multiple-os-paths.patch": "sha256-uleoSLGWqWYpybbT+mAUVw+CQCSIQux7vFNnAa1EP8g=",
+        "fix-javalite-aspect-propagation.patch": "sha256-q1Nkrhw3ja7Bz19sw56u/iNU5zZhqyN+AuaVEh91djQ=",
+        "rules_android_toolchain_java_runtime.patch": "sha256-P/ky840G1aFfNe/BdiH59XpPFz8AzGJ9vpH6WrPBRBg=",
+        "rules_android_aapt2_absolute_paths.patch": "sha256-mDNvXl+f+jy61/aFOvr23pl9P77vz5aqXIHNRK1Myj8=",
+        "cross-os-android-sdk.patch": "sha256-b51dHK6z9II+9CMvKHhfCnATAya9uRfOhjSv6Wm+uEk=",
+        "windows-tools-compatibility.patch": "sha256-sHOoatKxVDbeKiryk3enpC2Jlvx46Z6hBVOv3CEejvU=",
+        "windows-jvm-heap.patch": "sha256-B2JQv9HIojsd6XtDKCGEXRxrYH0RaGxcuCzSS2i5r3o="
+    }
+}
