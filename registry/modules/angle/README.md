@@ -10,7 +10,7 @@ on top of Vulkan (the host GPU's driver or lavapipe). b/587428176.
   because Gitiles archives are not byte-stable.
 - **Version**: `<Chrome branch>.<date of the commit>`. ANGLE itself reports
   `2.1.29279 git hash: 5325970247c1`.
-- **Platforms**: Linux x64 (`@goldfish_build//platforms:is_linux_x64`), macOS
+- **Platforms**: Linux (`@platforms//os:linux`, x64 and arm64), macOS
   (`@platforms//os:macos`) and Windows (`@platforms//os:windows`, x64 and
   arm64). On other platforms its targets are incompatible, so Bazel skips
   them.
@@ -19,8 +19,9 @@ on top of Vulkan (the host GPU's driver or lavapipe). b/587428176.
 
 ANGLE builds with GN, not Bazel. `overlay/BUILD.bazel` is generated from what
 GN reports (`gn desc`) for the configurations in
-[`tools/args.linux_x64.gn`](tools/args.linux_x64.gn) (Linux x64 release,
-Vulkan back end only, offscreen display, no X11 or Wayland),
+[`tools/args.linux_x64.gn`](tools/args.linux_x64.gn) (Linux release,
+Vulkan back end only, offscreen display, no X11 or Wayland; the same rules
+build arm64),
 [`tools/args.mac_arm64.gn`](tools/args.mac_arm64.gn) (macOS release, Vulkan
 back end only, native `DisplayVkMac` with `VK_EXT_metal_surface`, no Metal or
 CGL; `mac_x64` produces the same ANGLE target graph) and
@@ -29,7 +30,7 @@ back end only, native `DisplayVkWin32`, no Direct3D or desktop GL back end;
 the same rules build arm64): share-context lock on, no desktop GL or OpenCL
 front end, no tests.
 
-- `@angle//:libEGL.so` / `@angle//:libGLESv2.so` on Linux x64,
+- `@angle//:libEGL.so` / `@angle//:libGLESv2.so` on Linux (x64 and arm64),
   `@angle//:libEGL.dylib` / `@angle//:libGLESv2.dylib` on macOS and
   `@angle//:libEGL.dll` / `@angle//:libGLESv2.dll` on Windows, also
   reachable as `@angle//:libEGL` and `@angle//:libGLESv2`. `libEGL` loads
@@ -111,16 +112,21 @@ No ANGLE checkout, depot_tools or compiler.
 
 2. Get the source and let GN describe each platform (runs on Linux x64;
    `gn_desc.py` creates placeholders for the files of Xcode, Visual Studio
-   and the Windows SDK that GN looks at). Windows is described twice: the
-   rules come from x64, and arm64 is only compared with it in step 4.
+   and the Windows SDK that GN looks at). Linux and Windows are described
+   twice: the rules come from x64, and arm64 is only compared with it in
+   step 4.
 
    ```sh
    curl -L -o /tmp/angle.tar.gz \
        https://github.com/google/angle/archive/$COMMIT.tar.gz
    tar -xzf /tmp/angle.tar.gz -C /tmp
    tools/gn_desc.py --angle-root /tmp/angle-$COMMIT \
-       --args tools/args.linux_x64.gn --gn-out out/linux_x64 \
+       --args tools/args.linux_x64.gn --gn-out out/linux \
        --out /tmp/angle_desc_linux_x64.json
+   tools/gn_desc.py --angle-root /tmp/angle-$COMMIT \
+       --args tools/args.linux_x64.gn --target-cpu arm64 \
+       --gn-out out/linux_arm64 \
+       --out /tmp/angle_desc_linux_arm64.json
    tools/gn_desc.py --angle-root /tmp/angle-$COMMIT \
        --args tools/args.mac_arm64.gn --gn-out out/macos \
        --out /tmp/angle_desc_macos.json
@@ -141,14 +147,16 @@ No ANGLE checkout, depot_tools or compiler.
 
 4. Generate the overlay; this also writes the `http_file` rules into both
    copies of `MODULE.bazel`, formats `BUILD.bazel` and refreshes the
-   `overlay` hashes in `source.json`. `--parity` stops the script if Windows
-   arm64 does not translate to the same rules as x64:
+   `overlay` hashes in `source.json`. `--parity` stops the script if Linux
+   arm64 or Windows arm64 does not translate to the same rules as x64:
 
    ```sh
    tools/gn_to_bazel.py \
-       --platform linux_x64=/tmp/angle_desc_linux_x64.json=//out/linux_x64 \
+       --platform linux=/tmp/angle_desc_linux_x64.json=//out/linux \
        --platform macos=/tmp/angle_desc_macos.json=//out/macos \
        --platform windows=/tmp/angle_desc_windows.json=//out/windows \
+       --parity \
+       linux=/tmp/angle_desc_linux_arm64.json=//out/linux_arm64 \
        --parity \
        windows=/tmp/angle_desc_windows_arm64.json=//out/windows_arm64 \
        --angle-root /tmp/angle-$COMMIT \

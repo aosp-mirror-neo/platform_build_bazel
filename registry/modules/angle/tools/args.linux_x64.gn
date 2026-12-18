@@ -13,8 +13,9 @@
 # limitations under the License.
 
 # GN args of the angle registry module: the emulator's host ANGLE on Linux
-# x64. Release, Vulkan back end only, offscreen display, no X11 or Wayland,
-# no tests. gn_desc.py copies this file to <gn-out>/args.gn.
+# (x64; arm64 has to produce the same rules, which gn_to_bazel.py checks with
+# --parity). Release, Vulkan back end only, offscreen display, no X11 or
+# Wayland, no tests. gn_desc.py copies this file to <gn-out>/args.gn.
 
 # What is built.
 target_os = "linux"

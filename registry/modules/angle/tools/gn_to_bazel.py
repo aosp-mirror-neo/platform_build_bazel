@@ -38,9 +38,9 @@ nor that table stops the script, so that a new ANGLE revision cannot pull in
 something unnoticed.
 
 A platform whose rules serve more than one CPU is described for one of them
-(macOS for arm64, Windows for x64). --parity <key>=<desc.json> names the
-description of another CPU and stops the script unless it translates to the
-same rules.
+(Linux for x64, macOS for arm64, Windows for x64). --parity <key>=<desc.json>
+names the description of another CPU and stops the script unless it translates
+to the same rules.
 
 The approach follows ANGLE's own scripts/generate_android_bp.py, which writes
 Android.bp from the same `gn desc` JSON.
@@ -67,16 +67,17 @@ HEADER_ROOTS = ("include", "src")
 
 # Supported platform configurations, in deterministic output order.
 PLATFORMS = {
-    "linux_x64": {
-        "config_setting": "@goldfish_build//platforms:is_linux_x64",
-        "compatible_with": ["@platforms//cpu:x86_64", "@platforms//os:linux"],
+    # x64 and arm64: see KEPT_CFLAGS.
+    "linux": {
+        "config_setting": "@platforms//os:linux",
+        "compatible_with": ["@platforms//os:linux"],
         "shlib_ext": ".so",
         "shared_library_linkopts": (
             "-Wl,-soname,{file}",
             "-Wl,-rpath,$$ORIGIN",
         ),
         "flags": "gnu",
-        "description": "Linux x64",
+        "description": "Linux",
     },
     "macos": {
         "config_setting": "@platforms//os:macos",
@@ -284,10 +285,11 @@ DROPPED_DEFINE_PREFIXES = (
 # else GN lists belongs to Chromium's toolchain (warnings, hardening, debug
 # info, optimization level) and is left to the Bazel toolchain.
 #
-# "clang-cl" has the Windows spellings of the same flags; clang-cl has no
-# strict aliasing, symbol visibility or C++ exceptions to switch off. It does
-# not keep -msse3, the one flag in which GN's x64 and arm64 builds differ:
-# the Bazel toolchain builds all x64 code for SSE4.2.
+# Neither table keeps -msse3, the one flag in which GN's x64 and arm64
+# builds differ: ANGLE does not require SSE3 intrinsics, and on Windows
+# x64 the Bazel toolchain already targets SSE4.2. "clang-cl" has the
+# Windows spellings of the same flags; clang-cl has no strict aliasing,
+# symbol visibility or C++ exceptions to switch off.
 KEPT_CFLAGS = {
     "gnu": (
         "-ffp-contract=off",
@@ -296,7 +298,6 @@ KEPT_CFLAGS = {
         "-fno-strict-aliasing",
         "-fno-strict-overflow",
         "-fvisibility=hidden",
-        "-msse3",
     ),
     "clang-cl": (
         "/clang:-ffp-contract=off",
@@ -608,7 +609,7 @@ class PlatformDesc:
         self.platform = platform
         self.spec = PLATFORMS[platform]
         self.desc = desc
-        self.gn_out = gn_out.rstrip("/") + "/"  # e.g. "//out/linux_x64/"
+        self.gn_out = gn_out.rstrip("/") + "/"  # e.g. "//out/linux/"
         self.roots = roots
         self.targets = []  # ANGLE labels in dependency order
         self.chromium = []  # labels of CHROMIUM_TARGETS depended on
