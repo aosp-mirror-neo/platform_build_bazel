@@ -90,6 +90,13 @@ pip.parse(
     python_version = "3.11",
     requirements_lock = "//tools/libs_python:requirements_lock.txt",
     requirements_windows = "//tools/libs_python:requirements_windows.txt",
+    target_platforms = [
+        "linux_aarch64",
+        "linux_x86_64",
+        "osx_aarch64",
+        "osx_x86_64",
+        "windows_x86_64",
+    ],
     whl_modifications = {
         "@pypi_aemu_whl_mods//:protobuf.json": "protobuf",
     },
