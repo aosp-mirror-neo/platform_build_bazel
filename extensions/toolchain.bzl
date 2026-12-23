@@ -6,8 +6,9 @@ load("@rules_gcs//gcs:repo_rules.bzl", "gcs_archive")
 load("//rules:overlay_repository.bzl", "overlay_repository")
 load("//toolchains/cc:repository_rules.bzl", "llvm_runtimes_source_repository", "msvc_tools_repository", "windows_sdk_repository", "xcode_tools_repository")
 
-_BAZEL_WINDOWS_URL = "https://releases.bazel.build/9.3.2/release/bazel-9.3.2-windows-x86_64.exe"
-_BAZEL_WINDOWS_SHA256 = "f395acbf1e6ffa714ef2da9e65403b0633f7cab8db2df90fe3a1ac89bab6ba2e"
+# Keep the Windows test wrappers in sync with toplevel.bazelversion.
+_BAZEL_WINDOWS_URL = "https://releases.bazel.build/9.3.3/release/bazel-9.3.3-windows-x86_64.exe"
+_BAZEL_WINDOWS_SHA256 = "9047d4453819a4215b7f95f97f38d084fc199a62dc961bce2244a4b0c975304b"
 
 # The LLVM revision each clang prebuilt is built from ("Base revision" in its
 # clang_source_info.md) and the sha256 digests of its source archives:
