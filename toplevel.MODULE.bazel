@@ -60,6 +60,7 @@ bazel_dep(name = "glib", version = "2.82.2.bcr.5.aemu")
 bazel_dep(name = "dtc", version = "1.7.2.aemu")
 bazel_dep(name = "pixman", version = "0.0.1")
 bazel_dep(name = "aemu", version = "0.0.2")
+bazel_dep(name = "aemu_crashreport", version = "0.0.1")
 bazel_dep(name = "keycodemapdb", version = "0.0.1")
 bazel_dep(name = "libslirp", version = "0.0.1")
 bazel_dep(name = "libpng", version = "1.6.58.aemu")
@@ -116,7 +117,6 @@ maven.install(
 use_repo(maven, "maven")
 
 bazel_dep(name = "lavapipe_bazel_deps", version = "0.0.1")
-
 bazel_dep(name = "glslang", version = "16.6.0.aemu")
 bazel_dep(name = "llvm-project", version = "21.1.8.aemu")
 bazel_dep(name = "spirv_llvm_translator", version = "21.1.8.aemu")
