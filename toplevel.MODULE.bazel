@@ -28,7 +28,7 @@ custom_toolchains = use_extension("@goldfish_build//extensions:toolchain.bzl", "
 custom_toolchains.clang(root_path = "prebuilts/clang/host")
 custom_toolchains.java(
     root_path = "prebuilts/studio/jdk",
-    version = "jdk17",
+    version = "jbr25",
 )
 use_repo(custom_toolchains, "gcc_lib")
 
