@@ -10,6 +10,7 @@
         "rules_android_aapt2_absolute_paths.patch": "sha256-mDNvXl+f+jy61/aFOvr23pl9P77vz5aqXIHNRK1Myj8=",
         "cross-os-android-sdk.patch": "sha256-b51dHK6z9II+9CMvKHhfCnATAya9uRfOhjSv6Wm+uEk=",
         "windows-tools-compatibility.patch": "sha256-sHOoatKxVDbeKiryk3enpC2Jlvx46Z6hBVOv3CEejvU=",
-        "windows-jvm-heap.patch": "sha256-B2JQv9HIojsd6XtDKCGEXRxrYH0RaGxcuCzSS2i5r3o="
+        "windows-jvm-heap.patch": "sha256-B2JQv9HIojsd6XtDKCGEXRxrYH0RaGxcuCzSS2i5r3o=",
+        "rules_android_aar_import_fallback.patch": "sha256-G4v4GcRnvSLpDGp3mJtBRy/x2WSvXKI5U31qeSh8awY="
     }
 }

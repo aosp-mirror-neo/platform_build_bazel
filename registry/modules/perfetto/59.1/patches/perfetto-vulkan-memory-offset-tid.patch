@@ -1,0 +1,208 @@
+Backport of https://github.com/google/perfetto/pull/9042 (commit
+f9dfad99f2), limited to proto, importer, and schema sources:
+"tp: add native offset and tid fields to VulkanMemoryEvent".
+
+diff --git a/protos/perfetto/trace/gpu/vulkan_memory_event.proto b/protos/perfetto/trace/gpu/vulkan_memory_event.proto
+index bdb379c481..d5a8a44056 100644
+--- a/protos/perfetto/trace/gpu/vulkan_memory_event.proto
++++ b/protos/perfetto/trace/gpu/vulkan_memory_event.proto
+@@ -41,8 +41,8 @@ message VulkanMemoryEventAnnotation {
+ // essential to understand the memory usage. An example is the size and memory
+ // types of the memory heaps.
+ //
+-// Next reserved id: 10 (up to 15).
+-// Next id: 21.
++// Next reserved id: 11 (up to 15).
++// Next id: 22.
+ message VulkanMemoryEvent {
+   enum Source {
+     SOURCE_UNSPECIFIED = 0;
+@@ -85,6 +85,8 @@ message VulkanMemoryEvent {
+   optional Operation operation = 2;
+   optional int64 timestamp = 3;
+   optional uint32 pid = 4;
++  // Thread ID (tid) of the thread that emitted this event.
++  optional uint32 tid = 10;
+   optional fixed64 memory_address = 5;
+   optional uint64 memory_size = 6;
+   // Interned string. Original string value is stored in function_names from
+@@ -100,4 +102,8 @@ message VulkanMemoryEvent {
+   optional uint32 memory_type = 18;
+   optional uint32 heap = 19;
+   optional fixed64 object_handle = 20;
++  // Offset within device_memory (in bytes). Producers typically set this only
++  // on OP_BIND / OP_DESTROY_BOUND events; Trace Processor imports it whenever
++  // present.
++  optional uint64 offset = 21;
+ }
+diff --git a/protos/perfetto/trace/perfetto_trace.proto b/protos/perfetto/trace/perfetto_trace.proto
+index fc85aa2bb5..efe0ab7360 100644
+--- a/protos/perfetto/trace/perfetto_trace.proto
++++ b/protos/perfetto/trace/perfetto_trace.proto
+@@ -14365,8 +14365,8 @@ message VulkanMemoryEventAnnotation {
+ // essential to understand the memory usage. An example is the size and memory
+ // types of the memory heaps.
+ //
+-// Next reserved id: 10 (up to 15).
+-// Next id: 21.
++// Next reserved id: 11 (up to 15).
++// Next id: 22.
+ message VulkanMemoryEvent {
+   enum Source {
+     SOURCE_UNSPECIFIED = 0;
+@@ -14409,6 +14409,8 @@ message VulkanMemoryEvent {
+   optional Operation operation = 2;
+   optional int64 timestamp = 3;
+   optional uint32 pid = 4;
++  // Thread ID (tid) of the thread that emitted this event.
++  optional uint32 tid = 10;
+   optional fixed64 memory_address = 5;
+   optional uint64 memory_size = 6;
+   // Interned string. Original string value is stored in function_names from
+@@ -14424,6 +14426,10 @@ message VulkanMemoryEvent {
+   optional uint32 memory_type = 18;
+   optional uint32 heap = 19;
+   optional fixed64 object_handle = 20;
++  // Offset within device_memory (in bytes). Producers typically set this only
++  // on OP_BIND / OP_DESTROY_BOUND events; Trace Processor imports it whenever
++  // present.
++  optional uint64 offset = 21;
+ }
+ 
+ // End of protos/perfetto/trace/gpu/vulkan_memory_event.proto
+diff --git a/src/trace_processor/importers/proto/gpu_event_parser.cc b/src/trace_processor/importers/proto/gpu_event_parser.cc
+index 95ae481c9d..f96338b809 100644
+--- a/src/trace_processor/importers/proto/gpu_event_parser.cc
++++ b/src/trace_processor/importers/proto/gpu_event_parser.cc
+@@ -1065,6 +1065,14 @@ void GpuEventParser::ParseVulkanMemoryEvent(
+   vulkan_memory_event_row.timestamp = vulkan_memory_event.timestamp();
+   vulkan_memory_event_row.upid =
+       context_->process_tracker->GetOrCreateProcess(vulkan_memory_event.pid());
++  if (vulkan_memory_event.has_tid() && vulkan_memory_event.tid() != 0) {
++    vulkan_memory_event_row.utid =
++        vulkan_memory_event.has_pid() && vulkan_memory_event.pid() != 0
++            ? context_->process_tracker->UpdateThread(vulkan_memory_event.tid(),
++                                                      vulkan_memory_event.pid())
++            : context_->process_tracker->GetOrCreateThread(
++                  vulkan_memory_event.tid());
++  }
+   if (vulkan_memory_event.has_device()) {
+     vulkan_memory_event_row.device =
+         static_cast<int64_t>(vulkan_memory_event.device());
+@@ -1098,6 +1106,10 @@ void GpuEventParser::ParseVulkanMemoryEvent(
+     vulkan_memory_event_row.memory_size =
+         static_cast<int64_t>(vulkan_memory_event.memory_size());
+   }
++  if (vulkan_memory_event.has_offset()) {
++    vulkan_memory_event_row.offset =
++        static_cast<int64_t>(vulkan_memory_event.offset());
++  }
+   if (vulkan_memory_event.has_allocation_scope()) {
+     vulkan_memory_event_row.scope =
+         vulkan_memory_tracker_.FindAllocationScopeString(
+diff --git a/src/trace_processor/perfetto_sql/stdlib/prelude/after_eof/views.sql b/src/trace_processor/perfetto_sql/stdlib/prelude/after_eof/views.sql
+index 8dbe1b6b5c..07fe24348f 100644
+--- a/src/trace_processor/perfetto_sql/stdlib/prelude/after_eof/views.sql
++++ b/src/trace_processor/perfetto_sql/stdlib/prelude/after_eof/views.sql
+@@ -618,8 +618,7 @@ SELECT
+   tc.utid,
+   coalesce(x.process_priority, 0) AS process_priority
+ FROM __intrinsic_profiler_sample AS ps
+-LEFT JOIN __intrinsic_profiler_task_context AS tc
+-  ON tc.id = ps.task_context_id
++LEFT JOIN __intrinsic_profiler_task_context AS tc ON tc.id = ps.task_context_id
+ LEFT JOIN __intrinsic_chrome_stack_sample_extras AS x
+   ON x.profiler_sample_id = ps.id
+ WHERE
+@@ -641,12 +640,10 @@ CREATE PERFETTO VIEW instruments_sample(
+ AS
+ SELECT ps.id, ps.ts, tc.utid, ps.callsite_id, c.cpu
+ FROM __intrinsic_profiler_sample AS ps
+-LEFT JOIN __intrinsic_profiler_task_context AS tc
+-  ON tc.id = ps.task_context_id
++LEFT JOIN __intrinsic_profiler_task_context AS tc ON tc.id = ps.task_context_id
+ LEFT JOIN __intrinsic_profiler_execution_context AS ec
+   ON ec.id = ps.execution_context_id
+-LEFT JOIN __intrinsic_cpu AS c
+-  ON c.id = ec.ucpu
++LEFT JOIN __intrinsic_cpu AS c ON c.id = ec.ucpu
+ WHERE
+   ps.source = 'instruments';
+ 
+@@ -702,6 +699,8 @@ CREATE PERFETTO VIEW vulkan_memory_allocations(
+   timestamp LONG,
+   -- Unique process id.
+   upid LONG,
++  -- Unique thread id of the emitting thread.
++  utid JOINID(thread.id),
+   -- Device.
+   device LONG,
+   -- Device memory.
+@@ -718,6 +717,8 @@ CREATE PERFETTO VIEW vulkan_memory_allocations(
+   memory_address LONG,
+   -- Memory size.
+   memory_size LONG,
++  -- Offset within device_memory (in bytes).
++  offset LONG,
+   -- Scope.
+   scope STRING
+ )
+@@ -1028,5 +1029,4 @@ CREATE PERFETTO VIEW _trace_import_logs(
+ AS
+ SELECT l.id, l.trace_id, l.ts, l.byte_offset, s.severity, s.name, l.arg_set_id
+ FROM __intrinsic_trace_import_logs AS l
+-JOIN _stat_key_to_severity_and_name AS s
+-  ON l.stat_key = s.key;
++JOIN _stat_key_to_severity_and_name AS s ON l.stat_key = s.key;
+diff --git a/src/trace_processor/tables/profiler_tables.py b/src/trace_processor/tables/profiler_tables.py
+index e69fc2d56a..ded1e5e8c9 100644
+--- a/src/trace_processor/tables/profiler_tables.py
++++ b/src/trace_processor/tables/profiler_tables.py
+@@ -34,6 +34,7 @@ from python.generators.trace_processor_table.public import TableDoc
+ from python.generators.trace_processor_table.public import WrappingSqlView
+ 
+ from src.trace_processor.tables.counter_tables import COUNTER_TABLE
++from src.trace_processor.tables.metadata_tables import THREAD_TABLE
+ from src.trace_processor.tables.track_tables import TRACK_TABLE
+ 
+ PROFILER_SMAPS_TABLE = Table(
+@@ -1514,6 +1515,11 @@ VULKAN_MEMORY_ALLOCATIONS_TABLE = Table(
+         C('operation', CppString()),
+         C('timestamp', CppInt64()),
+         C('upid', CppOptional(CppUint32())),
++        C(
++            'utid',
++            CppOptional(CppTableId(THREAD_TABLE)),
++            cpp_access=CppAccess.READ,
++        ),
+         C('device', CppOptional(CppInt64())),
+         C('device_memory', CppOptional(CppInt64())),
+         C('memory_type', CppOptional(CppUint32())),
+@@ -1522,6 +1528,11 @@ VULKAN_MEMORY_ALLOCATIONS_TABLE = Table(
+         C('object_handle', CppOptional(CppInt64())),
+         C('memory_address', CppOptional(CppInt64())),
+         C('memory_size', CppOptional(CppInt64())),
++        C(
++            'offset',
++            CppOptional(CppInt64()),
++            cpp_access=CppAccess.READ,
++        ),
+         C('scope', CppString()),
+     ],
+     tabledoc=TableDoc(
+@@ -1533,6 +1544,7 @@ VULKAN_MEMORY_ALLOCATIONS_TABLE = Table(
+             'operation': '''''',
+             'timestamp': '''''',
+             'upid': '''''',
++            'utid': '''Unique thread id of the emitting thread.''',
+             'device': '''''',
+             'device_memory': '''''',
+             'memory_type': '''''',
+@@ -1541,6 +1553,7 @@ VULKAN_MEMORY_ALLOCATIONS_TABLE = Table(
+             'object_handle': '''''',
+             'memory_address': '''''',
+             'memory_size': '''''',
++            'offset': '''Offset within device_memory (in bytes).''',
+             'scope': ''''''
+         }))
+ 

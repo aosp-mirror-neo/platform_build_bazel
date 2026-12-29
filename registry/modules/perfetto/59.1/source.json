@@ -6,10 +6,14 @@
   "patches": {
     "perfetto-mac-fork-fix.patch": "sha256-E1pEPTqutN9cusHgQjbZse5V0XaMCAKzozxTOlGdPpc=",
     "perfetto-export-protos.patch": "sha256-p3EYeXUuPwWU8oc9s0AxQ/2GIW3TqwUdKppDF9cgXVs=",
+    "perfetto-strip-debug-symbols.patch": "sha256-VKrx0eZCXlGMh07Q+KgWgkGHrn+olLn87bwrm2wydl8=",
     "perfetto-windows-stdio-binary-mode.patch": "sha256-GQtcP42FMW5j9//eer4fI4DOe/lR9MhmmZfrXrhDXBw=",
     "perfetto-bazel-windows-no-linenoise.patch": "sha256-CNfS5m7kXfGe3U2wRDeSLpH5HgmsazYM/BYSz3qrysM=",
     "perfetto-bazel-windows-defines.patch": "sha256-L+v6kiHoLXV96E6LHB2a4rkR607s7c8cxgb0/TCO8n8=",
     "perfetto-heap-graph-root-distance.patch": "sha256-xtjJ/7benGs7akeqoGgDkQMNteTUCQ0fhTA9rlBSaTU=",
-    "perfetto-bazel9-fixes.patch": "sha256-P7ogE9Xyp9lhdJDNWjXdodxpPeNO08LzF8ZUEYFdero="
+    "perfetto-bazel9-fixes.patch": "sha256-P7ogE9Xyp9lhdJDNWjXdodxpPeNO08LzF8ZUEYFdero=",
+    "perfetto-vulkan-memory-offset-tid.patch": "sha256-M9yPSKctW64P8AyEArR85IBAsgm2xALnZYMYTp2hIfA=",
+    "perfetto-vulkan-memory-clustering.patch": "sha256-o1E/yJgl9X8eLq8q8CMyIgKj11q65P2e6dr5Z/jhmXw=",
+    "perfetto-vulkan-memory-trace-bounds.patch": "sha256-8HiiDtu2bhHT3LHRRF4anDTWNw6wcwbbXxiPhrs4ZII="
   }
 }
