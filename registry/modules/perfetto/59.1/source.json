@@ -5,7 +5,7 @@
   "patch_strip": 1,
   "patches": {
     "perfetto-mac-fork-fix.patch": "sha256-E1pEPTqutN9cusHgQjbZse5V0XaMCAKzozxTOlGdPpc=",
-    "perfetto-export-protos.patch": "sha256-p3EYeXUuPwWU8oc9s0AxQ/2GIW3TqwUdKppDF9cgXVs=",
+    "perfetto-export-protos.patch": "sha256-DkHJben45BD10RatYNNaSrBOKbY71vg7kExDs35DGKA=",
     "perfetto-strip-debug-symbols.patch": "sha256-VKrx0eZCXlGMh07Q+KgWgkGHrn+olLn87bwrm2wydl8=",
     "perfetto-windows-stdio-binary-mode.patch": "sha256-GQtcP42FMW5j9//eer4fI4DOe/lR9MhmmZfrXrhDXBw=",
     "perfetto-bazel-windows-no-linenoise.patch": "sha256-CNfS5m7kXfGe3U2wRDeSLpH5HgmsazYM/BYSz3qrysM=",
