@@ -6,5 +6,9 @@
     "patches": {
         "fix-descriptor-set-in-separator.patch": "sha256-lpTj8qxNUpg/l2VaZfvxs1gZjj5nNLtxAO7iUmCYVvg=",
         "coded-input-stream-clinit.patch": "sha256-yWlN4ZQ5MUO47ao8XmOG+BP2yIkjYbBL9hzxr8iwONU="
+    },
+    "overlay": {
+        "rust/Cargo.lock": "sha256-AYruKfWYUjy3v7T8dVyudHlLawIykV5IS8VsGFbys34=",
+        "rust/Cargo.Bazel.lock": "sha256-yQTRafkP1EyFQogsD2NbMssrq3osMLedOYq86/oq0rc="
     }
 }
