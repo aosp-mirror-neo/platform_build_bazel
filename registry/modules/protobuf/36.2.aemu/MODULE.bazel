@@ -194,7 +194,9 @@ rust.toolchain(
     versions = ["1.85.0"],
 )
 
-crate = use_extension("@rules_rust//crate_universe:extension.bzl", "crate")
+# Backport of upstream Protobuf 37.0 Rust lockfiles (protocolbuffers/protobuf#28224);
+# drop this MODULE.bazel change and overlay/rust/ files when upgrading to Protobuf 37+.
+crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
 crate.spec(
     package = "googletest",
     version = ">0.0.0",
@@ -215,7 +217,10 @@ crate.spec(
     package = "syn",
     version = "2",
 )
-crate.from_specs()
+crate.from_specs(
+    cargo_lockfile = "//rust:Cargo.lock",
+    lockfile = "//rust:Cargo.Bazel.lock",
+)
 use_repo(crate, crate_index = "crates")
 
 # Keep this list minimal; these dependencies will be part of the common `maven` install and could affect end-user projects.
